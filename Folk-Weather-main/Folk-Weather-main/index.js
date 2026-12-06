@@ -25,12 +25,15 @@ window.addEventListener('load', function () {
 
 function user_requested() {
     var city_name = city_name_box.value.trim();
-    document.querySelector("#weather_detail").innerHTML = "<p style='font-family:ackno; color:white;' >Wait ...</p> ";
-    if (city_name.length == 0) {
+    const detail = document.querySelector("#weather_detail");
+    if (!city_name) {
         city_name_box.value = "";
+        detail.textContent = "Enter a city name.";
+        city_name_box.focus();
         return;
     }
-    prepare_request(city_name, language_JSON[language_box.value]);
+    detail.textContent = "Wait ...";
+    prepare_request(city_name, language_JSON?.[language_box.value] || "en");
 }
 
 function add_to_table(data) {
@@ -184,31 +187,26 @@ function add_to_table(data) {
     }
 }
 
-function prepare_request(city_name, lang) {
-    
+async function prepare_request(city_name, lang) {
+    const detail = document.querySelector("#weather_detail");
     try {
-
-        var temp = "";
-        temp = (lang == "en") ? "" : ("&lang=" + lang);
-
-        var xhr = new XMLHttpRequest();
-        xhr.open('GET', './support/api_key.env', true);
-        xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4 && xhr.status === 200) {
-                
-                fetch(`https://api.weatherapi.com/v1/forecast.json?key=${xhr.responseText}&q=${city_name}&days=3${temp}`)
-                    .then(response => response.json())
-                    .then(data => add_to_table(data))
-            }
-            else{
-                throw new Error();
-            }
-        };
-        xhr.send();
-
-    }
-    catch (error) {
-        alert("Unable to fetch weather detail at the moment. Please try again later.");
-        document.querySelector("#weather_detail").innerHTML = "";
+        const config = await fetch("./support/api_key.env");
+        const key = config.ok ? (await config.text()).trim() : "";
+        if (!key) {
+            detail.textContent = "Weather service is not configured.";
+            return;
+        }
+        const query = new URLSearchParams({ key, q: city_name, days: "3", lang });
+        const response = await fetch("https://api.weatherapi.com/v1/forecast.json?" + query);
+        if (!response.ok) {
+            const error = await response.json().catch(() => null);
+            detail.textContent = error?.error?.code === 1006
+                ? "City not found. Check the spelling and try again."
+                : "Unable to fetch the forecast. Please try again later.";
+            return;
+        }
+        add_to_table(await response.json());
+    } catch {
+        detail.textContent = "Unable to fetch the forecast. Please try again later.";
     }
 }
