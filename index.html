@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Folk-Weather — keyless city weather and 3-day forecast via Open-Meteo.">
+<title>Folk-Weather</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>🌦️ Folk-Weather</h1>
+  <p class="sub">Current weather + 3-day forecast. No API key needed (Open-Meteo).</p>
+  <form id="search-form">
+    <label for="city">City</label>
+    <input id="city" type="text" placeholder="e.g. Bengaluru" required autocomplete="off">
+    <button type="submit">Search</button>
+  </form>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="result" aria-live="polite"></section>
+  <footer>
+    <p>Originally Folk-Weather by <a href="https://github.com/saksham-joshi">Saksham Joshi</a>;
+    this is a clean-room rewrite maintained by Sumit Gole. Weather data:
+    <a href="https://open-meteo.com/">Open-Meteo</a>. See README for credits/license note.</p>
+  </footer>
+</main>
+</body>
+</html>
